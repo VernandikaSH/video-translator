@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Caption Overlay</title>
+  <style>
+    :root {
+      --accent: #4fd1c5;
+    }
+
+    html, body {
+      margin: 0;
+      background: transparent;
+      overflow: hidden;
+      height: 100vh;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .caption-pill {
+      max-width: 90%;
+      margin-bottom: 18px;
+      padding: 14px 26px;
+      border-radius: 14px;
+      background: rgba(10, 12, 14, var(--bg-opacity, 0.72));
+      backdrop-filter: blur(2px);
+      font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+      font-size: var(--caption-font-size, 22px);
+      font-weight: 600;
+      line-height: 1.4;
+      color: #f5f6f7;
+      text-align: center;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.18s ease, transform 0.18s ease, outline 0.15s ease;
+      cursor: default;
+    }
+
+    .caption-pill.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Saat mode atur posisi aktif: window ini berhenti click-through,
+       jadi seluruh pill ditandai sebagai drag-region + diberi outline
+       supaya user tahu area ini sekarang bisa diseret. */
+    .caption-pill.editing {
+      outline: 2px dashed var(--accent);
+      outline-offset: 4px;
+      cursor: grab;
+    }
+  </style>
+</head>
+<body>
+  <div id="caption" class="caption-pill visible">Contoh posisi caption — seret untuk memindah</div>
+
+  <script src="engine-client.js?v=2"></script>
+  <script>
+    const captionEl = document.getElementById("caption");
+    const { getCurrentWindow } = window.__TAURI__.window;
+    let isEditing = false;
+
+    // Drag hanya aktif saat mode edit posisi ON (isEditing = true).
+    // Di luar mode itu, caption tetap click-through seperti biasa.
+    captionEl.addEventListener("mousedown", (e) => {
+      if (isEditing && e.buttons === 1) {
+        getCurrentWindow().startDragging();
+      }
+    });
+
+    // Overlay caption tersambung LANGSUNG ke engine Python lewat WebSocket
+    // (sama seperti control.html dan overlay-hud.html).
+    const client = new EngineClient({
+      onCaption: (text) => {
+        if (isEditing) return; // saat mode edit, jangan timpa teks contoh
+        captionEl.textContent = text;
+        captionEl.classList.add("visible");
+      },
+      onStyle: ({ font_size, overlay_opacity }) => {
+        captionEl.style.setProperty("--caption-font-size", `${font_size}px`);
+        captionEl.style.setProperty("--bg-opacity", overlay_opacity);
+      },
+    });
+
+    client.connect();
+
+    // Dipicu dari HUD lewat Rust (app.emit di set_reposition_mode).
+    window.__TAURI__.event.listen("reposition-mode", (event) => {
+      isEditing = event.payload;
+      captionEl.classList.toggle("editing", isEditing);
+      if (isEditing) {
+        captionEl.textContent = "Seret kotak ini ke posisi yang Anda inginkan";
+        captionEl.classList.add("visible");
+      }
+    });
+
+  </script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+{"default":{"identifier":"default","description":"Izin dasar untuk semua window aplikasi (control, caption, hud). Aplikasi ini 100% lokal & single-user, jadi semua window dipercaya penuh - tidak perlu pembatasan granular per window.","local":true,"windows":["*"],"permissions":["core:default","core:window:allow-start-dragging"]}}

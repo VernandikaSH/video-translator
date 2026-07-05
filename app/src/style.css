@@ -1,0 +1,135 @@
+/* ===================================================================
+   Design tokens
+   Palet: charcoal gelap + aksen teal (menandakan "live/streaming").
+   Tipografi: Inter (UI umum) + JetBrains Mono / ui-monospace (status teknis)
+   =================================================================== */
+:root {
+  --bg: #14171a;
+  --surface: #1d2125;
+  --surface-raised: #262b30;
+  --border: #2f353b;
+  --text-primary: #e8eaed;
+  --text-secondary: #8b9299;
+  --accent: #4fd1c5;
+  --accent-dim: rgba(79, 209, 197, 0.15);
+  --danger: #e5686b;
+  --danger-dim: rgba(229, 104, 107, 0.15);
+
+  --font-ui: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Consolas", monospace;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-ui);
+  color: var(--text-primary);
+  background: transparent;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+}
+
+/* ---------- Status pill (dipakai di control panel) ---------- */
+.status-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.status-dot.is-running {
+  background: var(--accent);
+  box-shadow: 0 0 0 0 var(--accent-dim);
+  animation: pulse 1.6s ease-out infinite;
+}
+
+.status-dot.is-paused {
+  background: #e8b84f;
+}
+
+.status-dot.is-disconnected {
+  background: var(--danger);
+}
+
+@keyframes pulse {
+  0%   { box-shadow: 0 0 0 0 var(--accent-dim); }
+  70%  { box-shadow: 0 0 0 8px rgba(79, 209, 197, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(79, 209, 197, 0); }
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  font-weight: 600;
+  transition: transform 0.08s ease, background 0.15s ease;
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #08211e;
+}
+
+.btn-primary:hover {
+  background: #6fe0d5;
+}
+
+.btn-danger {
+  background: var(--danger-dim);
+  color: var(--danger);
+}
+
+.btn-danger:hover {
+  background: rgba(229, 104, 107, 0.25);
+}
+
+.btn-ghost {
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+}
+
+.btn-ghost:hover {
+  background: #2c3237;
+}
+
+.btn-icon {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+}

@@ -1,0 +1,13 @@
+{
+  "name": "video-translator",
+  "version": "0.1.0",
+  "description": "Real-Time Video Translator - aplikasi desktop minimalis untuk menerjemahkan audio video secara real-time",
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.0.0"
+  }
+}

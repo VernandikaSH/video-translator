@@ -1,0 +1,28 @@
+# Komunikasi UI <-> Engine
+websockets>=12.0
+
+# Audio capture (WASAPI loopback, khusus Windows)
+pyaudiowpatch>=0.2.12.7
+
+# Resampling audio (loopback native rate -> 16kHz mono yang dibutuhkan Whisper)
+numpy>=1.26
+scipy>=1.11
+
+# Voice Activity Detection (ringan, tanpa perlu GPU/torch)
+webrtcvad>=2.0.10
+
+# Speech-to-Text lokal (CPU, quantized int8)
+faster-whisper>=1.0.0
+
+# Translation lokal (NLLB-200 via CTranslate2, CPU, quantized int8)
+ctranslate2>=4.0.0
+sentencepiece>=0.2.0
+
+# ==========================================================================
+# Dipakai HANYA SEKALI oleh setup_models.py untuk konversi NLLB ke format
+# CTranslate2 (proses ini butuh internet & agak berat, tapi cuma sekali jalan).
+# Boleh di-uninstall setelah setup_models.py selesai kalau mau hemat disk:
+#   pip uninstall transformers torch
+transformers>=4.38
+torch>=2.4
+# ==========================================================================

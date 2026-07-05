@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Video Translator</title>
+  <link rel="stylesheet" href="style.css?v=2" />
+  <style>
+    body { background: var(--bg); padding: 24px; height: 100vh; }
+    .panel { display: flex; flex-direction: column; height: 100%; gap: 20px; }
+
+    .brand { display: flex; flex-direction: column; gap: 2px; }
+    .brand-name { font-size: 17px; font-weight: 700; }
+    .brand-sub { font-size: 12px; color: var(--text-secondary); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 12px; color: var(--text-secondary); }
+    select {
+      background: var(--surface-raised);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+      font-size: 13px;
+    }
+
+    .spacer { flex: 1; }
+
+    .main-action { width: 100%; padding: 16px; font-size: 15px; border-radius: var(--radius-md); }
+
+    .footnote {
+      font-size: 11px;
+      color: var(--text-secondary);
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    /* ---------- Slider pengaturan tampilan caption ---------- */
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .slider-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      height: 4px;
+    }
+
+    .slider-value {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+      min-width: 38px;
+      text-align: right;
+    }
+
+    /* Preview kecil supaya user bisa lihat efek font size/opacity tanpa
+       harus masuk ke mode overlay dulu. */
+    .caption-preview {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: repeating-conic-gradient(#20242a 0% 25%, #24282e 0% 50%) 50% / 14px 14px;
+    }
+
+    .caption-preview-pill {
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: rgba(10, 12, 14, 0.85);
+      color: #f5f6f7;
+      font-weight: 600;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <div class="brand">
+      <div class="brand-name">Video Translator</div>
+      <div class="brand-sub">Terjemahan audio real-time &middot; 100% lokal</div>
+    </div>
+
+    <div class="card">
+      <div class="status-row">
+        <span id="connection-dot" class="status-dot is-disconnected"></span>
+        <span id="connection-label">Menghubungkan ke engine&hellip;</span>
+      </div>
+
+      <div class="field">
+        <label for="target-lang">Terjemahkan ke</label>
+        <select id="target-lang">
+          <option value="id" selected>Indonesia</option>
+          <option value="en">Inggris</option>
+          <option value="ja">Jepang</option>
+          <option value="ko">Korea</option>
+          <option value="zh">Mandarin</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="field">
+        <label>Tampilan Caption</label>
+      </div>
+
+      <div class="caption-preview">
+        <span id="preview-pill" class="caption-preview-pill">Contoh teks caption</span>
+      </div>
+
+      <div class="field">
+        <label for="font-size-slider">Ukuran teks</label>
+        <div class="slider-row">
+          <input type="range" id="font-size-slider" min="16" max="36" step="1" value="22" />
+          <span id="font-size-value" class="slider-value">22px</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="opacity-slider">Transparansi latar</label>
+        <div class="slider-row">
+          <input type="range" id="opacity-slider" min="40" max="100" step="5" value="85" />
+          <span id="opacity-value" class="slider-value">85%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <button id="start-btn" class="btn btn-primary main-action">Mulai Terjemahkan</button>
+
+    <div class="footnote">
+      Audio diproses langsung di laptop Anda.<br />
+      Tidak ada data yang dikirim ke internet.
+    </div>
+  </div>
+
+  <script src="engine-client.js?v=2"></script>
+  <script>
+    const { invoke } = window.__TAURI__.core;
+
+    const connectionDot = document.getElementById("connection-dot");
+    const connectionLabel = document.getElementById("connection-label");
+    const startBtn = document.getElementById("start-btn");
+
+    const fontSizeSlider = document.getElementById("font-size-slider");
+    const fontSizeValue = document.getElementById("font-size-value");
+    const opacitySlider = document.getElementById("opacity-slider");
+    const opacityValue = document.getElementById("opacity-value");
+    const previewPill = document.getElementById("preview-pill");
+
+    function applyPreview(fontSizePx, opacityFraction) {
+      previewPill.style.fontSize = fontSizePx + "px";
+      previewPill.style.background = `rgba(10, 12, 14, ${opacityFraction})`;
+    }
+
+    const client = new EngineClient({
+      onConnectionChange: (connected) => {
+        connectionDot.className = "status-dot" + (connected ? "" : " is-disconnected");
+        connectionLabel.textContent = connected
+          ? "Engine terhubung"
+          : "Menghubungkan ke engine\u2026";
+        startBtn.disabled = !connected;
+      },
+      onState: (state) => {
+        if (state === "running") {
+          // Begitu engine benar-benar mulai jalan, sembunyikan window ini
+          // dan tampilkan overlay caption + hud di atas aplikasi lain.
+          invoke("enter_overlay_mode");
+        }
+      },
+      onStyle: ({ font_size, overlay_opacity }) => {
+        // Sinkronkan slider dengan nilai tersimpan (dari config.json),
+        // baik saat pertama connect maupun kalau diubah dari window lain.
+        fontSizeSlider.value = font_size;
+        fontSizeValue.textContent = `${font_size}px`;
+        opacitySlider.value = Math.round(overlay_opacity * 100);
+        opacityValue.textContent = `${Math.round(overlay_opacity * 100)}%`;
+        applyPreview(font_size, overlay_opacity);
+      },
+    });
+
+    client.connect();
+
+    startBtn.addEventListener("click", () => {
+      const targetLang = document.getElementById("target-lang").value;
+      client.start(targetLang);
+    });
+
+    fontSizeSlider.addEventListener("input", () => {
+      const fontSize = Number(fontSizeSlider.value);
+      fontSizeValue.textContent = `${fontSize}px`;
+      applyPreview(fontSize, Number(opacitySlider.value) / 100);
+      client.updateStyle(fontSize, Number(opacitySlider.value) / 100);
+    });
+
+    opacitySlider.addEventListener("input", () => {
+      const opacityPercent = Number(opacitySlider.value);
+      opacityValue.textContent = `${opacityPercent}%`;
+      applyPreview(Number(fontSizeSlider.value), opacityPercent / 100);
+      client.updateStyle(Number(fontSizeSlider.value), opacityPercent / 100);
+    });
+  </script>
+</body>
+</html>

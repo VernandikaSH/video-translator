@@ -1,0 +1,69 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "video-translator",
+  "version": "0.1.0",
+  "identifier": "com.videotranslator.app",
+  "build": {
+    "frontendDist": "../src"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "control",
+        "title": "Video Translator",
+        "url": "control.html?v=2",
+        "width": 380,
+        "height": 700,
+        "resizable": false,
+        "center": true,
+        "visible": true
+      },
+      {
+        "label": "caption",
+        "title": "Caption Overlay",
+        "url": "overlay-caption.html?v=2",
+        "width": 1000,
+        "height": 140,
+        "x": 160,
+        "y": 900,
+        "decorations": false,
+        "transparent": true,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "resizable": false,
+        "shadow": false,
+        "visible": false,
+        "focus": false
+      },
+      {
+        "label": "hud",
+        "title": "Kontrol",
+        "url": "overlay-hud.html?v=2",
+        "width": 232,
+        "height": 64,
+        "x": 1670,
+        "y": 900,
+        "decorations": false,
+        "transparent": true,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "resizable": false,
+        "shadow": false,
+        "visible": false,
+        "focus": false
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "icons/icon.png",
+      "icons/icon.ico"
+    ]
+  }
+}

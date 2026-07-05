@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Kontrol</title>
+  <link rel="stylesheet" href="style.css?v=2" />
+  <style>
+    html, body {
+      background: transparent;
+      height: 100vh;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hud {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: rgba(29, 33, 37, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      transition: outline 0.15s ease;
+    }
+
+    .hud.editing {
+      outline: 2px dashed var(--accent);
+      outline-offset: 3px;
+    }
+
+    .hud .status-dot { margin-left: 2px; }
+
+    /* Area khusus untuk menggeser window - dipisah dari tombol supaya
+       klik tombol Pause/Stop/Posisi tidak ikut memicu drag. */
+    .grip {
+      cursor: grab;
+      color: var(--text-secondary);
+      font-size: 14px;
+      letter-spacing: -2px;
+      padding: 0 2px;
+      user-select: none;
+    }
+
+    .btn-icon.active {
+      background: var(--accent-dim);
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <div id="hud" class="hud">
+    <span class="grip" title="Seret untuk memindahkan">⠿⠿</span>
+    <span id="hud-dot" class="status-dot is-running"></span>
+    <button id="pause-btn" class="btn btn-ghost btn-icon" title="Jeda">&#10073;&#10073;</button>
+    <button id="position-btn" class="btn btn-ghost btn-icon" title="Atur posisi overlay">&#128204;</button>
+    <button id="stop-btn" class="btn btn-danger btn-icon" title="Berhenti">&#9632;</button>
+  </div>
+
+  <script src="engine-client.js?v=2"></script>
+  <script>
+    const { invoke } = window.__TAURI__.core;
+    const { getCurrentWindow } = window.__TAURI__.window;
+
+    const hudEl = document.getElementById("hud");
+    const hudDot = document.getElementById("hud-dot");
+    const pauseBtn = document.getElementById("pause-btn");
+    const stopBtn = document.getElementById("stop-btn");
+    const positionBtn = document.getElementById("position-btn");
+    const gripEl = document.querySelector(".grip");
+
+    // Memicu drag window secara manual - lebih reliable dibanding atribut
+    // data-tauri-drag-region, terutama untuk window transparan seperti ini.
+    gripEl.addEventListener("mousedown", (e) => {
+      if (e.buttons === 1) {
+        getCurrentWindow().startDragging();
+      }
+    });
+
+    let isPaused = false;
+    let isRepositioning = false;
+
+    const client = new EngineClient({
+      onState: (state) => {
+        isPaused = state === "paused";
+        hudDot.className = "status-dot " + (state === "running" ? "is-running" : state === "paused" ? "is-paused" : "");
+        pauseBtn.innerHTML = isPaused ? "&#9654;" : "&#10073;&#10073;";
+        pauseBtn.title = isPaused ? "Lanjutkan" : "Jeda";
+
+        if (state === "idle") {
+          invoke("exit_overlay_mode");
+        }
+      },
+    });
+
+    client.connect();
+
+    pauseBtn.addEventListener("click", () => {
+      isPaused ? client.resume() : client.pause();
+    });
+
+    stopBtn.addEventListener("click", () => {
+      client.stop();
+    });
+
+    // Toggle mode "atur posisi": sekali klik untuk mulai mengedit tata letak
+    // (caption ikut jadi bisa di-drag), klik lagi untuk mengunci & menyimpan.
+    positionBtn.addEventListener("click", async () => {
+      isRepositioning = !isRepositioning;
+      await invoke("set_reposition_mode", { enabled: isRepositioning });
+
+      if (!isRepositioning) {
+        await invoke("save_overlay_positions");
+      }
+    });
+
+    // Event ini di-broadcast dari Rust (dipicu oleh window manapun yang
+    // memanggil set_reposition_mode), dipakai untuk update tampilan visual.
+    window.__TAURI__.event.listen("reposition-mode", (event) => {
+      const active = event.payload;
+      hudEl.classList.toggle("editing", active);
+      positionBtn.classList.toggle("active", active);
+      positionBtn.title = active ? "Kunci posisi" : "Atur posisi overlay";
+    });
+  </script>
+</body>
+</html>

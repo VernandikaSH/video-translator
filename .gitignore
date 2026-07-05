@@ -1,0 +1,40 @@
+# ============================================================
+# Model AI (BESAR - jangan pernah commit, GitHub akan menolak file >100MB)
+# User lain cukup jalankan `python setup_models.py` sendiri untuk dapat ini.
+# ============================================================
+engine/models/
+
+# ============================================================
+# Python
+# ============================================================
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+
+# ============================================================
+# Node / npm
+# ============================================================
+node_modules/
+app/node_modules/
+
+# ============================================================
+# Rust / Tauri build output
+# ============================================================
+app/src-tauri/target/
+target/
+
+# ============================================================
+# OS/editor sampah
+# ============================================================
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# ============================================================
+# Preferensi lokal user (biarkan default template config.json ikut ter-commit,
+# tapi kalau nanti ada file config personal tambahan, taruh polanya di sini)
+# ============================================================
